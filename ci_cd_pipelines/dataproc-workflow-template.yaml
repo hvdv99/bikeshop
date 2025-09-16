@@ -1,0 +1,45 @@
+id: bikeshop-batch-workflow
+jobs:
+  - pyspark_job:
+      mainPythonFileUri: gs://bike-storage/python_files/py-cleaned-bads-sales.py
+    stepId: clean-data
+  - pyspark_job:
+      mainPythonFileUri: gs://bike-storage/python_files/py-int-dim-date.py
+    stepId: int-dim-date
+    prerequisiteStepIds:
+      - clean-data
+  - pyspark_job:
+      mainPythonFileUri: gs://bike-storage/python_files/py-int-dim-customer.py
+    stepId: int-dim-customer
+    prerequisiteStepIds:
+      - clean-data
+  - pyspark_job:
+        mainPythonFileUri: gs://bike-storage/python_files/py-int-dim-product.py
+    stepId: int-dim-product
+    prerequisiteStepIds:
+      - clean-data
+  - pyspark_job:
+        mainPythonFileUri: gs://bike-storage/python_files/py-int-fact-sales.py
+    stepId: int-fact-sales
+    prerequisiteStepIds:
+      - int-dim-customer
+      - int-dim-date
+      - int-dim-product
+placement:
+  managedCluster:
+    clusterName: bikeshop-workflow-cluster
+    config:
+      gceClusterConfig:
+        zoneUri: us-central1-a
+      masterConfig:
+        numInstances: 1
+        machineTypeUri: n1-standard-2
+        diskConfig:
+          bootDiskSizeGb: 50
+      workerConfig:
+        numInstances: 2
+        machineTypeUri: n1-standard-2
+        diskConfig:
+          bootDiskSizeGb: 50
+      softwareConfig:
+        imageVersion: 2.1-debian11

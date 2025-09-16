@@ -1,0 +1,3 @@
+google-cloud-pubsublite
+google-cloud-storage
+kafka-python

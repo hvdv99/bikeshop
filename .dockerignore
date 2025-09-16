@@ -1,0 +1,4 @@
+stream/data
+*.json
+*.yaml
+*.py
